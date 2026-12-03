@@ -186,6 +186,27 @@ class Widget: NSObject {
         window.setFrame(frame, display: true)
     }
 
+    // A frame larger than its screen's usable area (widget landed on a smaller
+    // display) is shrunk to fit, with a 16pt margin, and pulled fully on-screen;
+    // others pass through.
+    private func fittedToScreen(_ frame: NSRect) -> NSRect {
+        guard let visible = (window.screen ?? NSScreen.main)?.visibleFrame.insetBy(dx: 16, dy: 16),
+              frame.width > visible.width || frame.height > visible.height else { return frame }
+        var fitted = frame
+        fitted.size.width = min(frame.width, visible.width)
+        fitted.size.height = min(frame.height, visible.height)
+        fitted.origin.x = min(max(frame.minX, visible.minX), visible.maxX - fitted.width)
+        fitted.origin.y = min(max(frame.minY, visible.minY), visible.maxY - fitted.height)
+        return fitted
+    }
+
+    // Not a user-driven resize, so the remembered per-display frames stay intact
+    // and the widget regains its full size when its home display returns.
+    func fitToScreen() {
+        let frame = fittedToScreen(window.frame)
+        if frame != window.frame { window.setFrame(frame, display: true) }
+    }
+
     // Pins content to fill the container, with the title and drag handle layered on top.
     // belowTitleBar insets the content so the title keeps the glass background to itself.
     func installContent(_ content: NSView, belowTitleBar: Bool = false) {
@@ -226,7 +247,7 @@ class Widget: NSObject {
             var frame = expanded
             frame.origin.x = window.frame.origin.x
             frame.origin.y = window.frame.maxY - expanded.height
-            window.setFrame(frame, display: true, animate: true)
+            window.setFrame(fittedToScreen(frame), display: true, animate: true)
             recordPlacement()
         } else {
             expandedFrameRect = window.frame

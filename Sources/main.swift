@@ -12,17 +12,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         persist()
         setUpStatusItem()
         // Covers a display that was reattached while the app wasn't running.
-        widgets.forEach { $0.restorePlacementIfDisplayReturned() }
+        widgets.forEach { $0.restorePlacementIfDisplayReturned(); $0.fitToScreen() }
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
     // When a display comes (back), wait for the reshuffle to settle, then send
-    // widgets home to the frames they last had on that display.
+    // widgets home to the frames they last had on that display. Widgets left
+    // on a display too small for them are shrunk to fit.
     @objc private func screensChanged() {
         screenReshuffleWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
-            self?.widgets.forEach { $0.restorePlacementIfDisplayReturned() }
+            self?.widgets.forEach { $0.restorePlacementIfDisplayReturned(); $0.fitToScreen() }
         }
         screenReshuffleWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)

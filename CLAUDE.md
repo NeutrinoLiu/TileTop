@@ -75,6 +75,10 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
   `didChangeScreenParametersNotification` (debounced 2s) and at launch,
   widgets whose home display is attached but who sit elsewhere are moved
   back to their remembered frame.
+- **Fit to smaller display**: on the same two triggers (and when unrolling a
+  collapsed widget), a widget larger than its screen's `visibleFrame` is
+  shrunk and pulled on-screen (`fitToScreen`). The shrink is not recorded as
+  a placement, so the full size returns with the home display.
 - **Login items point at the absolute path** of `build/TileTop.app`.
   `build.sh` recreates that path on every rebuild, which is fine — but
   moving/renaming the project folder breaks autostart.
