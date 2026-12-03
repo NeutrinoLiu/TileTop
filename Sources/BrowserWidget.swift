@@ -96,6 +96,26 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
         webView.load(URLRequest(url: url))
     }
 
+    // Keeps the home site's login around for a month: after each page load, its
+    // cookies that are session-only or expire sooner get a 30-day expiry. Only
+    // helps if the server still honors the session that long.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let host = homeURL.host else { return }
+        let store = webView.configuration.websiteDataStore.httpCookieStore
+        let target = Date(timeIntervalSinceNow: 30 * 24 * 3600)
+        store.getAllCookies { cookies in
+            for cookie in cookies where host.hasSuffix(cookie.domain.drop { $0 == "." }) {
+                // A day of slack so a freshly extended cookie isn't rewritten on every load.
+                if let expires = cookie.expiresDate, expires > target.addingTimeInterval(-24 * 3600) { continue }
+                var properties = cookie.properties ?? [:]
+                properties[.expires] = target
+                properties[.discard] = nil
+                properties[.maximumAge] = nil
+                if let extended = HTTPCookie(properties: properties) { store.setCookie(extended) }
+            }
+        }
+    }
+
     // Links that ask for a new window (e.g. OAuth popups) load in the same view.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {

@@ -60,7 +60,9 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
   as Apple's desktop widgets; app windows cover it, desktop icons sit below.
 - **Login persistence** via the default `WKWebsiteDataStore`; cookies survive
   relaunches. A Safari user-agent string is set so OAuth providers (Google)
-  don't reject the embedded browser.
+  don't reject the embedded browser. After each page load, the widget's
+  home-site cookies that are session-only or expire within 30 days are
+  re-stamped to a 30-day expiry (the server can still end the session sooner).
 - **Borderless window quirks** handled in `WidgetWindow`: `canBecomeKey`
   override (keyboard input for login) and manual ⌘C/V/X/A/Z/Q routing
   (accessory apps have no menu bar, so edit shortcuts don't work otherwise).
