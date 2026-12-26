@@ -208,8 +208,8 @@ final class FolderWidget: Widget, NSCollectionViewDataSource, NSCollectionViewDe
     }
     override var menuSymbol: String { "folder" }
 
-    override init(config: WidgetConfig, cascadeIndex: Int) {
-        super.init(config: config, cascadeIndex: cascadeIndex)
+    override init(config: WidgetConfig) {
+        super.init(config: config)
         buildUI()
         monitor.onChange = { [weak self] in self?.scheduleReload() }
         monitor.onVanish = { [weak self] in self?.enterMissingState() }
@@ -301,7 +301,7 @@ final class FolderWidget: Widget, NSCollectionViewDataSource, NSCollectionViewDe
         }
         titleLabel.stringValue = displayName
         missingOverlay.isHidden = true
-        scrollView.isHidden = isCollapsed
+        scrollView.isHidden = false
         reloadContents()
     }
 
@@ -314,7 +314,7 @@ final class FolderWidget: Widget, NSCollectionViewDataSource, NSCollectionViewDe
         emptyLabel.isHidden = true
         missingLabel.stringValue = config.folderPath.map { "Folder not found\n\($0)" } ?? "No folder selected"
         recreateButton.isHidden = config.folderPath == nil
-        missingOverlay.isHidden = isCollapsed
+        missingOverlay.isHidden = false
         // Auto-recover if the folder comes back (e.g. restored from the Trash or volume remounted).
         recoveryTimer?.invalidate()
         recoveryTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -344,18 +344,8 @@ final class FolderWidget: Widget, NSCollectionViewDataSource, NSCollectionViewDe
             enterMissingState()
             return
         }
-        emptyLabel.isHidden = isCollapsed || !fileURLs.isEmpty
+        emptyLabel.isHidden = !fileURLs.isEmpty
         collectionView.reloadData()
-    }
-
-    // Rolled up, only the title bar shows; on expand, re-derive the folder state.
-    override func didSetCollapsed(_ collapsed: Bool) {
-        if collapsed {
-            missingOverlay.isHidden = true
-            emptyLabel.isHidden = true
-        } else {
-            connectFolder()
-        }
     }
 
     override func tearDown() {

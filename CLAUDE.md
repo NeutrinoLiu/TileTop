@@ -4,23 +4,29 @@ Custom macOS desktop widgets, built as native AppKit apps compiled with `swiftc`
 (Command Line Tools only — **no Xcode installed on this machine**, so no
 `.xcodeproj`, no WidgetKit; don't suggest either).
 
-One process hosts any number of widgets. A menu-bar item (grid icon) is the
-widget manager: add/remove widgets, per-widget submenu with Set Size…, Float
-on Top, Remove, and type-specific items (Change URL… / Change Folder…).
-Widget configs persist as JSON in `UserDefaults` (`widgetConfigs`); window
-frames autosave per widget id (`Widget-<uuid>`). All widgets share the visual
-style: 16pt continuous-curve rounded corners, hairline border, vibrancy
-material, desktop window layer, and a faint centered title (URL host / folder
-name) whose position never moves. The full top strip is the drag region;
-double-clicking it rolls the widget up into a 24pt capsule title bar and back.
-Collapse state and the expanded frame persist in the config.
+One process hosts any number of widgets. Widgets are hidden by default and
+fold into an **edge pill**: a small dark capsule on the right edge of the
+screen the pointer is on. Pointer on the pill → it grows into a strip with
+one icon per widget; pointer on an icon → that widget opens as a floating
+panel left of the strip; pointer away from strip and panel → everything
+folds back after 0.35s. Clicking an icon pins its widget open (the icon
+inverts to white); clicking again unpins. (Until Dec 2026 widgets lived on the desktop layer
+with roll-up, per-display placement memory, and Float on Top; all removed.)
+
+A menu-bar item (grid icon) is the widget manager: add/remove widgets,
+per-widget submenu with Set Size…, Remove, and type-specific items (Change
+URL… / Change Folder…). Widget configs persist as JSON in `UserDefaults`
+(`widgetConfigs`); panel sizes autosave per widget id (`Widget-<uuid>`; the
+position is recomputed on every show). All widgets share the visual style:
+16pt continuous-curve rounded corners, hairline border, vibrancy material,
+and a faint centered title (URL host / folder name).
 
 ## Widget 1: Browser widget (implemented)
 
 A WKWebView widget (default/migrated instance shows
 `https://app.sqrtwo.com/calendar`). The glass title bar has faint
 back/forward buttons (left, enabled via KVO on canGoBack/canGoForward) and a
-reload button (right); they hide when the widget is rolled up.
+reload button (right).
 
 ## Widget 2: Folder canvas (implemented)
 
@@ -47,7 +53,9 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
 
 - `Sources/main.swift` — entry point + `AppDelegate` (widget manager, status-item menu).
 - `Sources/WidgetCore.swift` — `WidgetConfig`/`WidgetStore`, `WidgetWindow`,
-  `DragHandleView`, `Widget` base class, modal prompt helpers.
+  `Widget` base class, modal prompt helpers.
+- `Sources/EdgePill.swift` — the edge pill: idle/strip/open states and the
+  pointer poll that drives them.
 - `Sources/BrowserWidget.swift` — web view widget.
 - `Sources/FolderWidget.swift` — folder canvas widget + `FolderMonitor`.
 - `Resources/` — `AppIcon.icns` + `MenuIconTemplate.png`, copied into the bundle.
@@ -56,8 +64,16 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
 
 ## Key decisions & gotchas
 
-- **Window level** is `CGWindowLevelForKey(.desktopIconWindow) + 1` — same layer
-  as Apple's desktop widgets; app windows cover it, desktop icons sit below.
+- **Edge pill is poll-driven**: a 0.08s timer reads `NSEvent.mouseLocation`
+  instead of using tracking areas, so it also reacts mid-drag (dropping a
+  Finder file into a folder widget). The pill window ignores mouse events.
+  The timer runs in the default run-loop mode only, so it pauses under
+  menus, modal dialogs, and live resizes — nothing folds beneath those — and
+  a held mouse button also keeps things open. An icon must be under the
+  pointer for two consecutive polls before its widget opens.
+- **Window level** is `.floating` for the pill and the widget panels, with
+  `.canJoinAllSpaces` + `.fullScreenAuxiliary`. Panels are shown with
+  `orderFrontRegardless()` (no app activation on hover; a click activates).
 - **Login persistence** via the default `WKWebsiteDataStore`; cookies survive
   relaunches. A Safari user-agent string is set so OAuth providers (Google)
   don't reject the embedded browser. After each page load, the widget's
@@ -66,25 +82,12 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
 - **Borderless window quirks** handled in `WidgetWindow`: `canBecomeKey`
   override (keyboard input for login) and manual ⌘C/V/X/A/Z/Q routing
   (accessory apps have no menu bar, so edit shortcuts don't work otherwise).
-- **"Float on Top"** in the status-item menu is a fallback for login flows if
-  the desktop layer refuses keyboard focus.
-- Window frames are remembered via `setFrameAutosaveName("Widget-<uuid>")`.
-- **Per-display placement memory**: each widget stores `homeDisplay` (display
-  hardware UUID via `CGDisplayCreateUUIDFromDisplayID`) plus a
-  `displayFrames` map, updated only on user-driven moves/resizes
-  (`NSEvent.pressedMouseButtons != 0` filters out the system yanking windows
-  to the main screen on display disconnect). On
-  `didChangeScreenParametersNotification` (debounced 2s) and at launch,
-  widgets whose home display is attached but who sit elsewhere are moved
-  back to their remembered frame.
-- **Fit to smaller display**: on the same two triggers (and when unrolling a
-  collapsed widget), a widget larger than its screen's `visibleFrame` is
-  shrunk and pulled on-screen (`fitToScreen`). The shrink is not recorded as
-  a placement, so the full size returns with the home display.
+- Panel sizes are remembered via `setFrameAutosaveName("Widget-<uuid>")`;
+  `Widget.show(leftOf:on:)` shrinks a panel that doesn't fit the screen.
 - **Login items point at the absolute path** of `build/TileTop.app`.
   `build.sh` recreates that path on every rebuild, which is fine — but
   moving/renaming the project folder breaks autostart.
 
 ## Roadmap
 
-- (empty — widgets 1 and 2 plus the manager menu are done)
+- README and its screenshots still describe the old desktop-layer design.

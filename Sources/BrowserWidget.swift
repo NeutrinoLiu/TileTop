@@ -13,8 +13,8 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
     override var displayName: String { homeURL.host ?? "Browser" }
     override var menuSymbol: String { "globe" }
 
-    override init(config: WidgetConfig, cascadeIndex: Int) {
-        super.init(config: config, cascadeIndex: cascadeIndex)
+    override init(config: WidgetConfig) {
+        super.init(config: config)
 
         // Default data store so cookies/logins survive relaunches.
         let webConfig = WKWebViewConfiguration()
@@ -29,7 +29,7 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
 
         installContent(webView, belowTitleBar: true)
 
-        // Nav buttons live in the glass title bar, above the drag strip in z-order.
+        // Nav buttons live in the glass title bar.
         backButton = navButton("chevron.left", #selector(goBack))
         forwardButton = navButton("chevron.right", #selector(goForward))
         reloadButton = navButton("arrow.clockwise", #selector(reload))
@@ -65,10 +65,6 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
             button.heightAnchor.constraint(equalToConstant: 18),
         ])
         return button
-    }
-
-    override func didSetCollapsed(_ collapsed: Bool) {
-        [backButton, forwardButton, reloadButton].forEach { $0?.isHidden = collapsed }
     }
 
     override func addMenuItems(to menu: NSMenu) {
