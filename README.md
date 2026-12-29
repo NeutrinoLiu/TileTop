@@ -106,7 +106,7 @@ they open from the screen edge, over whatever you're working in.
 [Plash](https://github.com/sindresorhus/Plash) puts one website *behind*
 your desktop icons as a wallpaper layer; TileTop gives you any number of
 widgets that stay folded away until you hover.
-[Übersicht](https://github.com/felixhageloh/ubersicht) renders desktop
+[Übersicht](https://github.com/felixhageloh/uebersicht) renders desktop
 widgets you write yourself in HTML/JS; TileTop needs no code — paste a URL or
 pick a folder.
 
