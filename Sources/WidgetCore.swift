@@ -9,6 +9,7 @@ struct WidgetConfig: Codable {
     var kind: WidgetKind
     var url: String? = nil
     var folderPath: String? = nil
+    var refreshInterval: TimeInterval? = nil  // browser auto-reload; nil = never
 }
 
 enum WidgetStore {

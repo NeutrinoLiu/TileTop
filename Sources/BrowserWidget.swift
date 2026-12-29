@@ -7,6 +7,7 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
     private var forwardButton: NSButton!
     private var reloadButton: NSButton!
     private var navObservations: [NSKeyValueObservation] = []
+    private var refreshTimer: Timer?
 
     private var homeURL: URL { URL(string: config.url ?? "") ?? URL(string: "https://www.apple.com")! }
 
@@ -48,6 +49,7 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
         ]
 
         webView.load(URLRequest(url: homeURL))
+        scheduleRefresh()
     }
 
     private func navButton(_ symbol: String, _ action: Selector) -> NSButton {
@@ -75,6 +77,36 @@ final class BrowserWidget: Widget, WKNavigationDelegate, WKUIDelegate {
             ("Change URL…", #selector(changeURL)),
         ] {
             menu.addItem(withTitle: title, action: action, keyEquivalent: "").target = self
+        }
+        let refreshMenu = NSMenu()
+        for (title, seconds) in Self.refreshChoices {
+            let item = refreshMenu.addItem(withTitle: title, action: #selector(setRefresh(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = seconds
+            item.state = config.refreshInterval == seconds ? .on : .off
+        }
+        menu.addItem(withTitle: "Auto Refresh", action: nil, keyEquivalent: "").submenu = refreshMenu
+    }
+
+    private static let refreshChoices: [(String, TimeInterval?)] = [
+        ("Every 10 Seconds", 10), ("Every 10 Minutes", 600), ("Every 2 Hours", 7200),
+        ("Every Day", 86400), ("Never", nil),
+    ]
+
+    override func tearDown() {
+        refreshTimer?.invalidate()
+        super.tearDown()
+    }
+
+    @objc private func setRefresh(_ sender: NSMenuItem) {
+        config.refreshInterval = sender.representedObject as? TimeInterval
+        scheduleRefresh()
+    }
+
+    private func scheduleRefresh() {
+        refreshTimer?.invalidate()
+        refreshTimer = config.refreshInterval.map { interval in
+            Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in self?.webView.reload() }
         }
     }
 
