@@ -87,7 +87,3 @@ Quit the running instance before rebuilding: `pkill -x TileTop`.
 - **Login items point at the absolute path** of `build/TileTop.app`.
   `build.sh` recreates that path on every rebuild, which is fine — but
   moving/renaming the project folder breaks autostart.
-
-## Roadmap
-
-- README and its screenshots still describe the old desktop-layer design.

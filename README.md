@@ -14,6 +14,10 @@ and the binary is under half a megabyte.
 
 ## How it works
 
+<p align="center"><img src="docs/edge-pill.gif" width="760" alt="Animation: hovering the TileTop edge pill opens a strip of icons, then a Wikipedia widget, then a folder widget that is pinned open and released"></p>
+
+<p align="center"><sub>Rendered illustration. Page: <a href="https://en.wikipedia.org/wiki/Lighthouse">Lighthouse, Wikipedia</a> (CC BY-SA 4.0); <a href="https://commons.wikimedia.org/wiki/File:Aerial_photograph_60D_2012_05_13_8760_DxO_retusche.jpg">photo</a> by Walter Rademacher, derivative work Lämpel (CC BY-SA 3.0).</sub></p>
+
 1. **Hover the pill** — it grows into a strip with one round icon per widget:
    a globe for a web page, a folder for a folder.
 2. **Hover an icon** — that widget opens as a floating panel beside the strip,
@@ -63,14 +67,15 @@ window that's always within reach:
 
 ## Install
 
-> [!NOTE]
-> The latest release, v1.1.0, still has the **old design**: widgets sitting on
-> the desktop, with no edge pill, pinning, or auto refresh. For the version
-> described here, build from source.
-
 Requires macOS 13+.
 
-**Build from source (current)**: needs the Xcode Command Line Tools
+**Download** (Apple silicon): grab `TileTop-x.y.z.zip` from
+[Releases](https://github.com/NeutrinoLiu/TileTop/releases), unzip, and move
+`TileTop.app` wherever you like. The build is ad-hoc signed (no paid developer
+certificate), so on first launch macOS will warn you: right-click the app →
+Open, or allow it under System Settings → Privacy & Security.
+
+**Build from source**: needs the Xcode Command Line Tools
 (`xcode-select --install` — the full Xcode is *not* needed).
 
 ```sh
@@ -79,12 +84,6 @@ cd TileTop
 ./build.sh
 open build/TileTop.app
 ```
-
-**Download (old design)**: grab `TileTop-x.y.z.zip` from
-[Releases](https://github.com/NeutrinoLiu/TileTop/releases), unzip, and move
-`TileTop.app` wherever you like. The build is ad-hoc signed (no paid developer
-certificate), so on first launch macOS will warn you: right-click the app →
-Open, or allow it under System Settings → Privacy & Security.
 
 TileTop is a menu-bar app (no Dock icon) — look for the TT icon in the menu
 bar and add your first widget from there. The pill has nothing to open until
