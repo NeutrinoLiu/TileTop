@@ -1,32 +1,51 @@
 <p align="center"><img src="docs/icon.png" width="128" alt="TileTop app icon"></p>
 
-# TileTop — desktop widgets for macOS
+# TileTop — edge widgets for macOS
 
-**Pin any website or folder to your Mac desktop** as a lightweight, glassy
-widget. TileTop tiles live right above the wallpaper and below your app
-windows — the same layer as Apple's built-in desktop widgets — so they're
-always there when you show the desktop, and never in the way when you work.
+**Keep any website or folder one hover away on your Mac**, in a lightweight,
+glassy widget. TileTop folds all your widgets into a small pill on the right
+edge of the screen: point at it and it opens, move away and it folds back. No
+Dock icon, no windows to arrange, nothing covering your work until you ask
+for it.
 
-Native AppKit in a few hundred lines of Swift. No Electron, no Xcode project,
+Native AppKit in about 1,400 lines of Swift. No Electron, no Xcode project,
 no WidgetKit sandbox limits — it builds with `swiftc` from the command line
-and the binary weighs next to nothing.
+and the binary is under half a megabyte.
 
-| Browser widget — a web page on your desktop | Folder widget — files as an icon canvas |
-| :---: | :---: |
-| <img src="docs/browser-widget.png" width="380" alt="TileTop browser widget showing a Wikipedia page pinned to the macOS desktop"> | <img src="docs/folder-widget.png" width="380" alt="TileTop folder widget showing files as an icon grid on the macOS desktop"> |
+## How it works
 
-## What you can pin
+1. **Hover the pill** — it grows into a strip with one round icon per widget:
+   a globe for a web page, a folder for a folder.
+2. **Hover an icon** — that widget opens as a floating panel beside the strip,
+   above your other windows. Slide to another icon to switch widgets.
+3. **Move away** — the panel and strip fold back into the pill.
+4. **Click an icon to pin** — the icon turns white and its widget stays open
+   wherever the pointer goes. Click it again to unpin. One widget is open at
+   a time; clicking another icon moves the pin there.
 
-**🌐 Any web page** — calendar (Google Calendar, Fantastical web), Notion
-pages, dashboards (Grafana, Home Assistant), stock/crypto tickers, weather,
-docs, a YouTube live stream. Cookies persist across relaunches so logins
-stick, and a Safari user agent keeps OAuth sign-ins (Google, etc.) working.
+The pill follows your pointer from display to display, and shows on every
+Space and over full-screen apps.
 
-**📁 Any folder** — see a folder's contents as icons on your desktop, like a
-mini Finder window that never closes:
+## What you can put in it
+
+**🌐 Any web page** — Google Calendar, Notion pages, dashboards (Grafana,
+Home Assistant), stock/crypto tickers, weather, docs:
+
+- Back, forward, and reload buttons in the title bar.
+- **Auto refresh** per widget: every 10 seconds, 10 minutes, 2 hours, or day.
+  Off by default.
+- Logins stick: cookies persist across relaunches, and the widget's own site
+  gets its short-lived cookies extended to 30 days (the server can still sign
+  you out sooner). A Safari user agent keeps OAuth sign-ins (Google, etc.)
+  working.
+
+**📁 Any folder** — see a folder's contents as an icon grid, like a mini Finder
+window that's always within reach:
 
 - Drag files in with real Finder semantics (move on the same volume, copy
-  across volumes, hold **⌥** to force a copy) and drag files out.
+  across volumes, hold **⌥** to force a copy) and drag files out. The pill
+  opens mid-drag too, so you can carry a file from Finder to the edge and
+  drop it in.
 - Double-click to open, **Return** to rename in place, **⌘⌫** to trash.
 - Finder-style right-click menu: Open, Show in Finder, Rename, Duplicate,
   Copy / Paste, New Folder, Move to Trash.
@@ -36,28 +55,22 @@ mini Finder window that never closes:
 
 ## Niceties
 
-- **Roll-up**: double-click a widget's top bar to collapse it into a small
-  capsule — double-click to expand it back.
-
-  <img src="docs/rollup.gif" width="480" alt="Animation of a TileTop widget rolling up into a compact capsule title bar">
-
 - **Manager menu**: a menu-bar item to add, remove, resize, and configure
   widgets.
-- **Float on Top**: temporarily lift a widget above other windows (handy for
-  web logins).
-- Positions, sizes, and roll-up states persist across relaunches.
+- **Resizable panels**: drag a panel's edge or use Set Size… in the menu. A
+  panel too big for the current screen is shrunk to fit.
+- Widgets, their sizes, and their settings persist across relaunches.
 
 ## Install
 
+> [!NOTE]
+> The latest release, v1.1.0, still has the **old design**: widgets sitting on
+> the desktop, with no edge pill, pinning, or auto refresh. For the version
+> described here, build from source.
+
 Requires macOS 13+.
 
-**Download**: grab `TileTop-x.y.z.zip` from
-[Releases](https://github.com/NeutrinoLiu/TileTop/releases), unzip, and move
-`TileTop.app` wherever you like. The build is ad-hoc signed (no paid developer
-certificate), so on first launch macOS will warn you: right-click the app →
-Open, or allow it under System Settings → Privacy & Security.
-
-**Build from source**: needs the Xcode Command Line Tools
+**Build from source (current)**: needs the Xcode Command Line Tools
 (`xcode-select --install` — the full Xcode is *not* needed).
 
 ```sh
@@ -67,31 +80,39 @@ cd TileTop
 open build/TileTop.app
 ```
 
+**Download (old design)**: grab `TileTop-x.y.z.zip` from
+[Releases](https://github.com/NeutrinoLiu/TileTop/releases), unzip, and move
+`TileTop.app` wherever you like. The build is ad-hoc signed (no paid developer
+certificate), so on first launch macOS will warn you: right-click the app →
+Open, or allow it under System Settings → Privacy & Security.
+
 TileTop is a menu-bar app (no Dock icon) — look for the TT icon in the menu
-bar and add your first widget from there.
+bar and add your first widget from there. The pill has nothing to open until
+you do.
 
 To start it at login: System Settings → General → Login Items → **+** →
-select `build/TileTop.app`.
+select `TileTop.app` (in `build/` if you built it yourself).
 
 ## FAQ
 
 **How is this different from Apple's desktop widgets?**
-Apple's WidgetKit widgets are static snapshots that refresh on a schedule and
-can't host arbitrary web pages or act as a live drop target. TileTop tiles
-are real windows: a fully interactive browser you can scroll and click, and a
-folder canvas you can drag files onto.
+Apple's WidgetKit widgets are snapshots that refresh on a schedule and can't
+host arbitrary web pages or act as a live drop target. TileTop widgets are
+real windows: a fully interactive browser you can scroll and click, and a
+folder canvas you can drag files onto. They also don't sit on the desktop —
+they open from the screen edge, over whatever you're working in.
 
 **How does it compare to Plash or Übersicht?**
 [Plash](https://github.com/sindresorhus/Plash) puts one website *behind*
 your desktop icons as a wallpaper layer; TileTop gives you any number of
-smaller interactive tiles instead.
-[Übersicht](https://github.com/felixhageloh/ubersicht) renders widgets you
-write yourself in HTML/JS; TileTop needs no code — paste a URL or pick a
-folder. And neither does the folder-canvas part.
+widgets that stay folded away until you hover.
+[Übersicht](https://github.com/felixhageloh/ubersicht) renders desktop
+widgets you write yourself in HTML/JS; TileTop needs no code — paste a URL or
+pick a folder.
 
 **Does it phone home?**
 No. There's no telemetry, no accounts, no network access beyond the pages
-you pin. Configs are stored locally in `UserDefaults`.
+you add. Configs are stored locally in `UserDefaults`.
 
 **Why is the build unsigned?**
 It's ad-hoc signed so it runs on your own machine without a paid developer
