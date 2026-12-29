@@ -71,11 +71,12 @@ final class EdgePill: NSObject {
         timer.tolerance = 0.02 // it never stops, so let the system coalesce wakeups
     }
 
-    private struct Look { let radius: CGFloat, fill: CGFloat, border: CGFloat; var alpha: CGFloat = 0.92 }
+    private struct Look { let radius: CGFloat, fill: CGFloat, border: CGFloat; var alpha: CGFloat = 0.92, borderWhite: CGFloat = 1, borderWidth: CGFloat = 1 }
     private static let capsuleLook = Look(radius: idleSize.width / 2, fill: 0, border: 0.5, alpha: 0.45)
     private static let buttonLook = Look(radius: iconSize / 2, fill: 0, border: 0.2)
     private static let hoverLook = Look(radius: iconSize / 2, fill: 0.2, border: 0.4)
-    private static let pinnedLook = Look(radius: iconSize / 2, fill: 1, border: 0.6)
+    // Dark rim, so the white disc keeps its outline on a light background.
+    private static let pinnedLook = Look(radius: iconSize / 2, fill: 1, border: 0.75, borderWhite: 0, borderWidth: 1.5)
     private static let morphDuration: TimeInterval = 0.26
     // Fast start, slight overshoot, soft landing.
     private static let morphTiming = CAMediaTimingFunction(controlPoints: 0.25, 1.25, 0.45, 1)
@@ -85,9 +86,9 @@ final class EdgePill: NSObject {
         let values: [(String, Any)] = [
             ("cornerRadius", look.radius),
             ("backgroundColor", NSColor(white: look.fill, alpha: look.alpha).cgColor),
-            ("borderColor", NSColor(white: 1, alpha: look.border).cgColor),
+            ("borderColor", NSColor(white: look.borderWhite, alpha: look.border).cgColor),
         ]
-        layer.borderWidth = 1
+        layer.borderWidth = look.borderWidth
         for (key, value) in values {
             if animated {
                 let animation = CABasicAnimation(keyPath: key)
